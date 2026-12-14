@@ -1,12 +1,15 @@
 from pydantic_settings import BaseSettings,SettingsConfigDict
+from pydantic import PostgresDsn, Field
+
 class Settings(BaseSettings):
     # Database settings
-    database_url: str
+    
     model_config=SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8"
     )
+    database_url: str
+
 
 settings = Settings()                                         
 
-print(settings.database_url)  # Outputs the secret link stored inside your .env file
