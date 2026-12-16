@@ -3,7 +3,7 @@ from datetime import datetime, timedelta,timezone
 import jwt 
 from config import settings 
 
-
+# creating the digital pass
 
 def create_access_token(user_id: int , role:str) -> str: 
     payload = {
@@ -16,4 +16,3 @@ def create_access_token(user_id: int , role:str) -> str:
     return token
 
 
-print(create_access_token(1, "student"))
