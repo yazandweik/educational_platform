@@ -22,4 +22,3 @@ def decode_access_token(token: str) -> dict:
     return payload
 
 
-print(decode_access_token(create_access_token(1, "admin")))
