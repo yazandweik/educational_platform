@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings,SettingsConfigDict
 from pydantic import  Field
 
 class Settings(BaseSettings):
-    # Database settings
+    # settings
     
     model_config=SettingsConfigDict(
         env_file=".env",
