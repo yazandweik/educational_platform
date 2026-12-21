@@ -18,3 +18,4 @@ async def student_test(current_user : dict = Depends(require_student))->dict:
        return{"message": "student access granted",
               "user_id": current_user.get("sub"),
               "role":current_user.get("role")}
+
