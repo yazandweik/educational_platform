@@ -1,5 +1,5 @@
 from argon2 import PasswordHasher
-
+from argon2.exceptions import VerifyMismatchError
 ph = PasswordHasher()
 
 def hash_password(password: str) -> str:
@@ -9,7 +9,7 @@ def verify_password(hashed_password : str,password :str)-> bool:
     try:
        ph.verify(hashed_password, password)
        return True
-    except :
+    except VerifyMismatchError:
        return False
 
 
