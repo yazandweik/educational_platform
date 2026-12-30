@@ -7,8 +7,8 @@ from alembic import context
 
 from config import settings
 from database import Base
-import models
-
+#from models import *
+from models import User, Course, Unit, Lesson, Enrollment, QuizAttempt
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
