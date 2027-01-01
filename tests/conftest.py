@@ -1,15 +1,14 @@
 import pytest
 
-import pytest
-
-from sqlalchemy import create_engine, text
+from fastapi.testclient import TestClient
+from sqlalchemy import create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.engine import make_url
 
-from config import settings 
-from database import Base
+from config import settings
+from database import Base, get_db
+from main import app
 
-# Import all models so their tables are registered in Base.metadata
 from models import User, Course, Unit, Lesson, Enrollment, QuizAttempt
 
 
@@ -21,24 +20,22 @@ def course_title():
 @pytest.fixture(scope="session")
 def test_engine():
 
-    # Safety check: never run tests against the development database
     url = make_url(settings.test_database_url)
 
     if url.database != "educational_platform_test":
-        raise RuntimeError("Wrong database! Tests must use educational_platform_test.")
+        raise RuntimeError(
+            "Wrong database! Tests must use educational_platform_test."
+        )
 
     engine = create_engine(settings.test_database_url)
 
-    # Create all database tables
     Base.metadata.create_all(bind=engine)
 
     yield engine
 
-    # Remove tables after all tests finish
     Base.metadata.drop_all(bind=engine)
 
     engine.dispose()
-
 
 
 @pytest.fixture
@@ -63,5 +60,17 @@ def db_session(test_engine):
 
         connection.close()
 
-def course_title():
-    return "Python Basics"
+
+@pytest.fixture
+def client(db_session):
+
+    def override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    try:
+        with TestClient(app) as test_client:
+            yield test_client
+    finally:
+        app.dependency_overrides.pop(get_db, None)

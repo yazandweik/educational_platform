@@ -1,7 +1,11 @@
 from fastapi import FastAPI , Depends, HTTPException
 from auth import require_admin ,require_student ,create_access_token
+from auth_router import router as auth_router
+
 
 app = FastAPI()
+
+app.include_router(auth_router)
 
 @app.get("/health")
 async def health_check():
