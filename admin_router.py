@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 from auth import require_admin
@@ -88,18 +89,47 @@ def update_course(
     update_data = request.model_dump(exclude_unset=True)
 
     for field, value in update_data.items():
+      if value is None:
+         raise HTTPException(
+            status_code=422,
+            detail=f"{field} cannot be null"
+        )
 
-        if value is None:
-            raise HTTPException(
-                status_code=422,
-                detail=f"{field} cannot be null"
-            )
-
-        setattr(course, field, value)
+    for field, value in update_data.items():
+       setattr(course, field, value)
 
     db.commit()
     db.refresh(course)
 
     return CourseResponse.model_validate(course)
 
+
+@router.delete(
+    "/courses/{course_id}",
+    status_code=204
+)
+def delete_course(
+    course_id: int,
+    db: Session = Depends(get_db)
+) -> None:
+
+    course = db.get(Course, course_id)
+
+    if course is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Course not found"
+        )
+
+    try:
+        db.delete(course)
+        db.commit()
+
+    except IntegrityError:
+        db.rollback()
+
+        raise HTTPException(
+            status_code=409,#409 Conflict error
+            detail="Cannot delete a course with related records"
+        )
 
