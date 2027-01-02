@@ -53,4 +53,4 @@ def require_student(current_user: dict =Depends(get_current_user)) -> dict:
     current_role =current_user.get("role")       
     if current_role != "student":
         raise HTTPException(status_code= 403 , detail="Student privileges required") 
-    return current_user    
+    return current_user   
